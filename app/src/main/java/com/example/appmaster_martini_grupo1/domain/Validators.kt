@@ -26,8 +26,11 @@ object Validators {
                 text.any { it.isDigit() }
     }
 
+    fun normalizeRut(text: String): String =
+        text.trim().replace(".", "").replace("-", "").uppercase()
+
     fun isValidRut(text: String): Boolean {
-        val clean = text.trim().replace(".", "").replace("-", "").uppercase()
+        val clean = normalizeRut(text)
         if (clean.length < 2) return false
         val body = clean.dropLast(1)
         val dv = clean.last()
