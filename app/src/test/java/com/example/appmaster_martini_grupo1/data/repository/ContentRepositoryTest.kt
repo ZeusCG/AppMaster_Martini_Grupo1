@@ -3,9 +3,12 @@ package com.example.appmaster_martini_grupo1.data.repository
 import com.example.appmaster_martini_grupo1.data.local.ContentDao
 import com.example.appmaster_martini_grupo1.data.local.ContentEntity
 import com.example.appmaster_martini_grupo1.data.local.FavoriteDao
+import com.example.appmaster_martini_grupo1.data.local.toEntity
 import com.example.appmaster_martini_grupo1.data.model.Content
 import com.example.appmaster_martini_grupo1.data.model.Favorite
 import com.example.appmaster_martini_grupo1.data.model.Recipe
+import com.example.appmaster_martini_grupo1.data.remote.ContentApi
+import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +19,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class ContentRepositoryTest {
@@ -157,5 +161,41 @@ class ContentRepositoryTest {
 
         assertEquals("r-9", obtenido?.id)
         assertEquals("Receta r-9", obtenido?.title)
+    }
+
+    @Test
+    fun refresh_deja_en_local_lo_mismo_que_el_servidor() = runBlocking {
+        val dao = FakeContentDao()
+        val api = mockk<ContentApi>()
+        coEvery { api.getAll() } returns listOf(receta("r-1").toEntity())
+        val repository = ContentRepository(dao, contentApi = api)
+        dao.upsert(receta("borrada-en-servidor").toEntity())
+
+        repository.refresh()
+
+        assertEquals(listOf("r-1"), repository.observeAll().first().map { it.id })
+    }
+
+    @Test
+    fun upsert_hace_post_si_es_nuevo_y_put_si_ya_existe() = runBlocking {
+        val api = mockk<ContentApi>(relaxed = true)
+        val repository = ContentRepository(FakeContentDao(), contentApi = api)
+
+        repository.upsert(receta("r-1"))
+        repository.upsert(receta("r-1").copy(title = "Editada"))
+
+        coVerify(exactly = 1) { api.create(match { it.id == "r-1" }) }
+        coVerify(exactly = 1) { api.update("r-1", match { it.title == "Editada" }) }
+    }
+
+    @Test
+    fun si_el_servidor_falla_no_se_guarda_en_local() = runBlocking {
+        val api = mockk<ContentApi>()
+        coEvery { api.create(any()) } throws java.io.IOException("sin conexión")
+        val repository = ContentRepository(FakeContentDao(), contentApi = api)
+
+        assertThrows(java.io.IOException::class.java) { runBlocking { repository.upsert(receta("r-1")) } }
+
+        assertTrue(repository.observeAll().first().isEmpty())
     }
 }

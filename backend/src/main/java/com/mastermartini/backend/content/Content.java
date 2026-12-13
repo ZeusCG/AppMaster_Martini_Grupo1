@@ -3,6 +3,8 @@ package com.mastermartini.backend.content;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -62,6 +64,14 @@ public class Content {
         this.title = title;
         this.description = description;
         this.category = category;
+    }
+
+    @PrePersist
+    @PreUpdate
+    void completarDescripcion() {
+        if (description == null) {
+            description = "";
+        }
     }
 
     public String getId() { return id; }

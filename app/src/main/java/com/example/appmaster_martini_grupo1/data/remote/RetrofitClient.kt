@@ -11,6 +11,7 @@ object RetrofitClient {
 
     private const val BASE_URL_CLIMA = "https://api.open-meteo.com/"
     private const val BASE_URL_CONTACTO = "https://jsonplaceholder.typicode.com/"
+    private const val BASE_URL_BACKEND = "http://10.0.2.2:8080/"
 
     private val logging = HttpLoggingInterceptor().apply {
         level = if (BuildConfig.DEBUG) {
@@ -36,4 +37,5 @@ object RetrofitClient {
 
     val climaApi: ClimaApi = retrofit(BASE_URL_CLIMA).create(ClimaApi::class.java)
     val contactoApi: ContactoApi = retrofit(BASE_URL_CONTACTO).create(ContactoApi::class.java)
+    val contentApi: ContentApi = retrofit(BASE_URL_BACKEND).create(ContentApi::class.java)
 }

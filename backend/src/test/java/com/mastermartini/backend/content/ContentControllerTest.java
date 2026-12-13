@@ -34,12 +34,13 @@ class ContentControllerTest {
     @Test
     void postValidoCreaElContenido() throws Exception {
         String json = """
-                {"type":"RECIPE","title":"Flan","description":"","category":"Postres","portions":6}
+                {"type":"RECIPE","title":"Flan","category":"Postres","portions":6}
                 """;
 
         mockMvc.perform(post("/api/contents").contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.title").value("Flan"));
+                .andExpect(jsonPath("$.title").value("Flan"))
+                .andExpect(jsonPath("$.description").value(""));
 
         mockMvc.perform(get("/api/contents")).andExpect(jsonPath("$", hasSize(8)));
     }

@@ -342,4 +342,21 @@ class ManageContentViewModelTest {
 
         assertTrue(vm.uiState.value.message!!.contains("No se pudo eliminar"))
     }
+
+    @Test
+    fun si_el_servidor_falla_al_crear_la_lista_vuelve_a_como_estaba() = runTest {
+        val repository = mockk<ContentRepository>(relaxed = true)
+        every { repository.isPersistent } returns true
+        every { repository.seed() } returns emptyList()
+        every { repository.observeAll() } returns flowOf(emptyList<Content>())
+        coEvery { repository.upsert(any()) } throws RuntimeException("sin servidor")
+        val vm = ManageContentViewModel(repository)
+        vm.startCreate()
+        vm.onFieldChange(ContentField.TITLE, "Torta")
+        vm.onFieldChange(ContentField.CATEGORY, "Postres")
+
+        vm.save()
+
+        assertTrue(vm.uiState.value.items.isEmpty())
+    }
 }
