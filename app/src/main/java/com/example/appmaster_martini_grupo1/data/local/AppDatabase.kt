@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 
 @Database(
     entities = [User::class, Profile::class, Favorite::class, ContentEntity::class, SolicitudContacto::class, ClimaEntity::class],
-    version = 8,
+    version = 9,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -46,10 +46,12 @@ abstract class AppDatabase : RoomDatabase() {
                         override suspend fun onOpen(connection: SQLiteConnection) {
                             super.onOpen(connection)
                             seedScope.launch {
-                                val dao = INSTANCE?.contentDao() ?: return@launch
+                                val db = INSTANCE ?: return@launch
+                                val dao = db.contentDao()
                                 if (dao.getAll().isEmpty()) {
                                     dao.insertAll(ContentSeed.items.map { it.toEntity() })
                                 }
+                                UserSeed.sembrar(db.userDao(), db.profileDao())
                             }
                         }
                     })

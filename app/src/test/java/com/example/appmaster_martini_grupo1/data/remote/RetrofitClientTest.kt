@@ -9,5 +9,6 @@ class RetrofitClientTest {
     fun expone_las_dos_apis() {
         assertNotNull(RetrofitClient.climaApi)
         assertNotNull(RetrofitClient.contactoApi)
+        assertNotNull(RetrofitClient.contentApi)
     }
 }

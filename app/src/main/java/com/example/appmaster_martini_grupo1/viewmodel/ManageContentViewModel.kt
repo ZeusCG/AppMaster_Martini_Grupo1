@@ -11,6 +11,7 @@ import com.example.appmaster_martini_grupo1.data.model.Content
 import com.example.appmaster_martini_grupo1.data.model.Course
 import com.example.appmaster_martini_grupo1.data.model.Recipe
 import com.example.appmaster_martini_grupo1.data.model.Video
+import com.example.appmaster_martini_grupo1.data.remote.RetrofitClient
 import com.example.appmaster_martini_grupo1.data.repository.ContentRepository
 import com.example.appmaster_martini_grupo1.data.repository.FavoriteRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -75,7 +76,20 @@ class ManageContentViewModel(
     val uiState: StateFlow<ManageContentUiState> = _uiState.asStateFlow()
 
     init {
-        if (repository.isPersistent) observeContent()
+        if (repository.isPersistent) {
+            observeContent()
+            refresh()
+        }
+    }
+
+    fun refresh() {
+        viewModelScope.launch {
+            try {
+                repository.refresh()
+            } catch (_: Exception) {
+                _uiState.update { it.copy(message = "Sin conexión con el servidor. Se muestran los datos guardados.") }
+            }
+        }
     }
 
     private fun observeContent() {
@@ -129,6 +143,7 @@ class ManageContentViewModel(
 
         val wasEditing = form.id != null
         val content = validated.toContent(newId = "${form.type.name.lowercase()}-${UUID.randomUUID()}")
+        val anterior = allContent
         val updatedList = allContent.filterNot { it.id == content.id } + content
 
         allContent = updatedList
@@ -145,13 +160,15 @@ class ManageContentViewModel(
                 try {
                     repository.upsert(content)
                 } catch (_: Exception) {
-                    _uiState.update { it.copy(message = "No se pudo guardar el contenido. Intenta nuevamente.") }
+                    allContent = anterior
+                    _uiState.update { it.copy(items = anterior, message = "No se pudo guardar el contenido en el servidor. Intenta nuevamente.") }
                 }
             }
         }
     }
 
     fun delete(id: String) {
+        val anterior = allContent
         allContent = allContent.filterNot { it.id == id }
         _uiState.update { it.copy(items = allContent, message = "Contenido eliminado") }
 
@@ -160,7 +177,8 @@ class ManageContentViewModel(
                 try {
                     repository.delete(id)
                 } catch (_: Exception) {
-                    _uiState.update { it.copy(message = "No se pudo eliminar el contenido. Intenta nuevamente.") }
+                    allContent = anterior
+                    _uiState.update { it.copy(items = anterior, message = "No se pudo eliminar el contenido en el servidor. Intenta nuevamente.") }
                 }
             }
         }
@@ -178,7 +196,8 @@ class ManageContentViewModel(
                     repository = ContentRepository(
                         contentDao = db.contentDao(),
                         favoriteRepository = FavoriteRepository(db.favoriteDao()),
-                        database = db
+                        database = db,
+                        contentApi = RetrofitClient.contentApi
                     )
                 )
             }
