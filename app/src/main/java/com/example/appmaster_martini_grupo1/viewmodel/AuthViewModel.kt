@@ -10,6 +10,7 @@ import androidx.room3.RoomDatabase
 import androidx.room3.withWriteTransaction
 import com.example.appmaster_martini_grupo1.data.local.AppDatabase
 import com.example.appmaster_martini_grupo1.data.model.Profile
+import com.example.appmaster_martini_grupo1.data.model.Rol
 import com.example.appmaster_martini_grupo1.data.model.User
 import com.example.appmaster_martini_grupo1.data.repository.ProfileRepository
 import com.example.appmaster_martini_grupo1.data.repository.UserRepository
@@ -100,7 +101,7 @@ class AuthViewModel(
                 if (user == null) {
                     _uiState.update { it.copy(isLoading = false, authError = "Correo o contraseña incorrectos") }
                 } else {
-                    UserSession.set(user.id)
+                    UserSession.set(user.id, Rol.desde(user.rol))
                     _uiState.update { it.copy(isLoading = false, isLoggedIn = true, userId = user.id) }
                 }
             } catch (_: Exception) {
@@ -149,7 +150,7 @@ class AuthViewModel(
                     profileRepo.save(perfilDe(id))
                     id
                 }
-                UserSession.set(newId)
+                UserSession.set(newId, Rol.CLIENTE)
                 _uiState.update { it.copy(isLoading = false, isLoggedIn = true, userId = newId) }
             } catch (e: Exception) {
                 val duplicado = e.message?.contains("UNIQUE", ignoreCase = true) == true
