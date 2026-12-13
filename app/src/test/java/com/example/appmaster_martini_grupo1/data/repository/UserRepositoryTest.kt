@@ -32,6 +32,10 @@ class UserRepositoryTest {
         override suspend fun findById(id: Long): User? =
             users.value.firstOrNull { it.id == id }
 
+        override suspend fun updatePassword(id: Long, hash: String) {
+            users.value = users.value.map { if (it.id == id) it.copy(password = hash) else it }
+        }
+
         override fun observeAll(): Flow<List<User>> = users
     }
 
@@ -93,5 +97,28 @@ class UserRepositoryTest {
 
         assertTrue(repository.findByEmail("ana@test.cl") != null)
         assertEquals(id, repository.getById(id)?.id)
+    }
+
+    @Test
+    fun resetPassword_con_correo_y_rut_correctos_cambia_la_contrasena() = runBlocking {
+        val repository = UserRepository(FakeUserDao())
+        repository.register(User(name = "Ana", email = "ana@test.cl", password = "Martini2026", rut = "11.111.111-1"))
+
+        val ok = repository.resetPassword("ana@test.cl", "111111111", "NuevaClave1")
+
+        assertTrue(ok)
+        assertNull(repository.authenticate("ana@test.cl", "Martini2026"))
+        assertTrue(repository.authenticate("ana@test.cl", "NuevaClave1") != null)
+    }
+
+    @Test
+    fun resetPassword_con_rut_que_no_coincide_no_cambia_nada() = runBlocking {
+        val repository = UserRepository(FakeUserDao())
+        repository.register(User(name = "Ana", email = "ana@test.cl", password = "Martini2026", rut = "11.111.111-1"))
+
+        val ok = repository.resetPassword("ana@test.cl", "22.222.222-2", "NuevaClave1")
+
+        assertEquals(false, ok)
+        assertTrue(repository.authenticate("ana@test.cl", "Martini2026") != null)
     }
 }

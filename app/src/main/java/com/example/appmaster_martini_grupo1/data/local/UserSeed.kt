@@ -12,12 +12,14 @@ object UserSeed {
             name = "Administrador Master Martini",
             email = "admin@mastermartini.cl",
             password = "Admin1234",
+            rut = "11.111.111-1",
             rol = Rol.ADMINISTRADOR.name
         ),
         User(
             name = "Instructor Master Martini",
             email = "instructor@mastermartini.cl",
             password = "Instructor1234",
+            rut = "22.222.222-2",
             rol = Rol.INSTRUCTOR.name
         )
     )
