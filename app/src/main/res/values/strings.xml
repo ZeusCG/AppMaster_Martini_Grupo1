@@ -1,7 +1,6 @@
 <resources>
     <string name="app_name">Master Martini</string>
 
-    <!-- Home -->
     <string name="home_welcome">¡Bienvenido!</string>
     <string name="home_catalog">Ver catálogo</string>
     <string name="home_manage">Gestionar contenido</string>
@@ -12,7 +11,6 @@
     <string name="action_login">Iniciar sesión</string>
     <string name="action_logout">Cerrar sesión</string>
 
-    <!-- Clima: el crédito a Open-Meteo es obligatorio por usar su API. -->
     <string name="weather_title">Condiciones de tu taller hoy</string>
     <string name="weather_location">Santiago, Chile</string>
     <string name="weather_credit">Weather data by Open-Meteo.com</string>
@@ -23,7 +21,6 @@
     <string name="weather_updated_now">Actualizado a las %1$s</string>
     <string name="weather_updated_cache">Último dato guardado de las %1$s</string>
 
-    <!-- Gestionar contenido -->
     <string name="manage_login_required">Inicia sesión para crear, editar o eliminar contenido.</string>
     <string name="manage_empty">Aún no hay contenido. Crea el primero con el botón de arriba.</string>
     <string name="manage_empty_readonly">Todavía no hay contenido disponible.</string>

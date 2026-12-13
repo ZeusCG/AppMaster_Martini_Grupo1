@@ -9,8 +9,6 @@ plugins {
     jacoco
 }
 
-// Firma del APK release (H-027). Las credenciales viven en keystore.properties,
-// que NO se sube al repo; la llave release/appmaster.jks SI se sube.
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) {
@@ -35,8 +33,6 @@ android {
     }
 
     signingConfigs {
-        // Solo si existe keystore.properties; así un clon sin credenciales igual
-        // configura el proyecto (genera APK sin firmar) y no rompe el build.
         if (keystorePropertiesFile.exists()) {
             create("release") {
                 storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
@@ -52,14 +48,10 @@ android {
                 signingConfig = signingConfigs.getByName("release")
             }
             optimization {
-                // H-028: se deja desactivada a propósito. Activar R8/minify exige reglas `keep`
-                // para Room/Retrofit/Gson/Compose y no se puede verificar en este entorno;
-                // se explica en la defensa (el APK pesa más, pero es reproducible y no arriesga reflexión).
                 enable = false
             }
         }
         debug {
-            // Genera el .exec de cobertura de los tests unitarios (para JaCoCo).
             enableUnitTestCoverage = true
         }
     }
@@ -69,8 +61,6 @@ android {
     }
     buildFeatures {
         compose = true
-        // Con AGP 9 el BuildConfig no se genera salvo que se active. `RetrofitClient`
-        // usa `BuildConfig.DEBUG` para los logs (H-020), así que hay que habilitarlo.
         buildConfig = true
     }
 }
@@ -109,7 +99,6 @@ dependencies {
     implementation(libs.okhttp.logging.interceptor)
 }
 
-// Reporte de cobertura de los tests unitarios (ViewModel / Repository / domain).
 tasks.register<JacocoReport>("jacocoTestReport") {
     dependsOn("testDebugUnitTest")
 
@@ -123,15 +112,12 @@ tasks.register<JacocoReport>("jacocoTestReport") {
         "**/R$*.class",
         "**/BuildConfig.*",
         "**/*_Factory.*",
-        "**/*_Impl.*",
-        // El objetivo de la rúbrica es la LÓGICA (ViewModel / Repository / domain):
+        "**/*_Impl*",
         "**/ui/**",
         "**/platform/**",
-        // H-022: se excluyen solo los DAO y las entidades (código de Room), no los mappers.
-        // Así el mapeo Room<->dominio (ContentMappers, ContentSeed) sí cuenta y se prueba.
         "**/data/local/**Dao*",
         "**/data/local/*Entity*",
-        "**/MainActivity*"
+        "**/*MainActivity*"
     )
     val buildDir = layout.buildDirectory.get().asFile
 

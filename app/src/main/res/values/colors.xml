@@ -1,5 +1,2 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Los colores de la app viven en ui/theme/Color.kt (Material 3).
-         Se quitaron los colores de plantilla (purple_*/teal_*) que no se usaban. -->
-</resources>
+<resources />
