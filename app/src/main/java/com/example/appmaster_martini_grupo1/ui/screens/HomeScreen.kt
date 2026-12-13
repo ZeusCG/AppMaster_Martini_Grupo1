@@ -49,6 +49,7 @@ fun HomeScreen(
     climaViewModel: ClimaViewModel = viewModel(factory = ClimaViewModel.factory(LocalContext.current))
 ) {
     val userId by UserSession.userId.collectAsStateWithLifecycle()
+    val rol by UserSession.rol.collectAsStateWithLifecycle()
     val climaState by climaViewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) { climaViewModel.load() }
@@ -85,20 +86,31 @@ fun HomeScreen(
                 contentScale = ContentScale.Fit
             )
             Text(stringResource(R.string.home_welcome), style = MaterialTheme.typography.headlineSmall)
+            if (rol.tieneCuenta) {
+                Text(
+                    "Rol: ${rol.etiqueta}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
 
             WeatherCard(state = climaState, onRetry = { climaViewModel.load() })
 
             Button(onClick = onGoCatalog, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.home_catalog))
             }
-            Button(onClick = onGoManage, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.home_manage))
+            if (rol.puedeEditarContenido) {
+                Button(onClick = onGoManage, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.home_manage))
+                }
             }
-            Button(onClick = onGoContact, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.home_contact))
-            }
-            Button(onClick = onGoFavorites, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.home_favorites))
+            if (rol.tieneCuenta) {
+                Button(onClick = onGoContact, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.home_contact))
+                }
+                Button(onClick = onGoFavorites, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.home_favorites))
+                }
             }
             Button(
                 onClick = { if (userId == null) onGoLogin() else onGoProfile() },

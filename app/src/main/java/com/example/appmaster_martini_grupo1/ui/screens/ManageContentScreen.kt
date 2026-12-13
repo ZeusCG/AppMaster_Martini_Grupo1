@@ -59,8 +59,9 @@ fun ManageContentScreen(
     viewModel: ManageContentViewModel = viewModel(factory = ManageContentViewModel.factory(LocalContext.current))
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val userId by UserSession.userId.collectAsStateWithLifecycle()
-    val canEdit = userId != null
+    val rol by UserSession.rol.collectAsStateWithLifecycle()
+    val canEdit = rol.puedeEditarContenido
+    val canDelete = rol.puedeEliminarContenido
     var showForm by remember { mutableStateOf(false) }
     var confirmDeleteId by remember { mutableStateOf<String?>(null) }
 
@@ -117,6 +118,7 @@ fun ManageContentScreen(
                             ManageContentRow(
                                 item = item,
                                 canEdit = canEdit,
+                                canDelete = canDelete,
                                 onEdit = { viewModel.startEdit(item.id); showForm = true },
                                 onDelete = { confirmDeleteId = item.id }
                             )
@@ -147,6 +149,7 @@ fun ManageContentScreen(
 private fun ManageContentRow(
     item: Content,
     canEdit: Boolean,
+    canDelete: Boolean,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -162,8 +165,10 @@ private fun ManageContentRow(
             IconButton(onClick = onEdit) {
                 Icon(Icons.Filled.Edit, contentDescription = "Editar ${item.title}")
             }
-            IconButton(onClick = onDelete) {
-                Icon(Icons.Filled.Delete, contentDescription = "Eliminar ${item.title}")
+            if (canDelete) {
+                IconButton(onClick = onDelete) {
+                    Icon(Icons.Filled.Delete, contentDescription = "Eliminar ${item.title}")
+                }
             }
         }
     }
