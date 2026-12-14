@@ -21,6 +21,7 @@ import com.example.appmaster_martini_grupo1.ui.screens.InterestsSurveyScreen
 import com.example.appmaster_martini_grupo1.ui.screens.LoginScreen
 import com.example.appmaster_martini_grupo1.ui.screens.ManageContentScreen
 import com.example.appmaster_martini_grupo1.ui.screens.ProfileScreen
+import com.example.appmaster_martini_grupo1.ui.screens.RecoverPasswordScreen
 import com.example.appmaster_martini_grupo1.ui.screens.RegisterScreen
 
 object Routes {
@@ -35,6 +36,7 @@ object Routes {
     const val MANAGE = "manage"
     const val CONTACT = "contact"
     const val INTERESTS = "interests"
+    const val RECOVER = "recover"
 
     fun detail(id: String) = "detail/$id"
 }
@@ -79,6 +81,7 @@ fun AppNavGraph(
         composable(Routes.LOGIN) {
             LoginScreen(
                 onNavigateToRegister = { navController.navigate(Routes.REGISTER) },
+                onNavigateToRecover = { navController.navigate(Routes.RECOVER) },
                 onLoginSuccess = {
                     navController.popBackStack(Routes.HOME, inclusive = false)
                 }
@@ -93,6 +96,13 @@ fun AppNavGraph(
                         popUpTo(Routes.HOME) { inclusive = false }
                     }
                 }
+            )
+        }
+
+        composable(Routes.RECOVER) {
+            RecoverPasswordScreen(
+                onBack = { navController.popBackStack() },
+                onDone = { navController.popBackStack() }
             )
         }
 
