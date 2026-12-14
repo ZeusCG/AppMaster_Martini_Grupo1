@@ -34,7 +34,9 @@ sealed interface SendState {
 data class ContactoUiState(
     val form: ContactoForm = ContactoForm(),
     val sendState: SendState = SendState.Idle,
-    val history: List<SolicitudContacto> = emptyList()
+    val history: List<SolicitudContacto> = emptyList(),
+    val editing: SolicitudContacto? = null,
+    val lastWasUpdate: Boolean = false
 )
 
 class ContactoViewModel(
@@ -66,6 +68,20 @@ class ContactoViewModel(
         _uiState.update { it.copy(form = it.form.copy(message = value, messageError = null), sendState = SendState.Idle) }
     }
 
+    fun startEdit(solicitud: SolicitudContacto) {
+        _uiState.update {
+            it.copy(
+                form = ContactoForm(subject = solicitud.asunto, message = solicitud.mensaje),
+                editing = solicitud,
+                sendState = SendState.Idle
+            )
+        }
+    }
+
+    fun cancelEdit() {
+        _uiState.update { it.copy(form = ContactoForm(), editing = null, sendState = SendState.Idle) }
+    }
+
     fun send() {
         val validated = _uiState.value.form.validate()
         if (validated.hasErrors()) {
@@ -77,12 +93,24 @@ class ContactoViewModel(
             _uiState.update { it.copy(sendState = SendState.Error("Inicia sesión para enviar la solicitud.")) }
             return
         }
+        val original = _uiState.value.editing
         _uiState.update { it.copy(form = validated, sendState = SendState.Sending) }
         viewModelScope.launch {
-            val resultado = repository.send(userId, validated.subject.trim(), validated.message.trim())
+            val asunto = validated.subject.trim()
+            val mensaje = validated.message.trim()
+            val resultado = if (original != null) {
+                repository.update(original, asunto, mensaje)
+            } else {
+                repository.send(userId, asunto, mensaje)
+            }
             _uiState.update {
                 if (resultado.estado == SolicitudContacto.ESTADO_ENVIADA) {
-                    it.copy(form = ContactoForm(), sendState = SendState.Sent)
+                    it.copy(
+                        form = ContactoForm(),
+                        sendState = SendState.Sent,
+                        editing = null,
+                        lastWasUpdate = original != null
+                    )
                 } else {
                     it.copy(sendState = SendState.Error("No se pudo enviar. La solicitud quedó pendiente en el historial."))
                 }

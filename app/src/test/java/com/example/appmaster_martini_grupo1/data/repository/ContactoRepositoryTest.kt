@@ -34,6 +34,18 @@ class ContactoRepositoryTest {
                 Comportamiento.ERROR_HTTP -> Response.error(500, "error".toResponseBody(null))
                 Comportamiento.EXCEPCION -> throw IOException("sin red")
             }
+
+        override suspend fun actualizar(id: Long, request: ContactoRequest): Response<ContactoResponse> =
+            when (comportamiento) {
+                Comportamiento.OK -> Response.success(
+                    ContactoResponse(id = id, title = request.title, body = request.body, userId = request.userId)
+                )
+
+                Comportamiento.ERROR_HTTP -> Response.error(404, "error".toResponseBody(null))
+                Comportamiento.EXCEPCION -> throw IOException("sin red")
+            }
+
+        override suspend fun eliminar(id: Long): Response<Unit> = Response.success(Unit)
     }
 
     private class FakeSolicitudDao : SolicitudContactoDao {
@@ -149,5 +161,30 @@ class ContactoRepositoryTest {
         val repository = ContactoRepository()
 
         assertTrue(repository.observeHistory(1L).first().isEmpty())
+    }
+
+    @Test
+    fun update_exitoso_cambia_el_texto_y_queda_enviada() = runBlocking {
+        val repository = ContactoRepository(FakeContactoApi(Comportamiento.OK), FakeSolicitudDao())
+        val original = repository.send(userId = 1L, asunto = "Consulta", mensaje = "Hola")
+
+        repository.update(original, "Consulta corregida", "Hola de nuevo")
+
+        val guardada = repository.getHistory(1L).single()
+        assertEquals("Consulta corregida", guardada.asunto)
+        assertEquals(SolicitudContacto.ESTADO_ENVIADA, guardada.estado)
+    }
+
+    @Test
+    fun update_sin_conexion_guarda_el_cambio_como_pendiente() = runBlocking {
+        val dao = FakeSolicitudDao()
+        val original = ContactoRepository(FakeContactoApi(Comportamiento.OK), dao)
+            .send(userId = 1L, asunto = "Consulta", mensaje = "Hola")
+        val repository = ContactoRepository(FakeContactoApi(Comportamiento.EXCEPCION), dao)
+
+        val resultado = repository.update(original, "Consulta corregida", "Hola de nuevo")
+
+        assertEquals(SolicitudContacto.ESTADO_PENDIENTE, resultado.estado)
+        assertEquals("Consulta corregida", repository.getHistory(1L).single().asunto)
     }
 }

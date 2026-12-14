@@ -44,7 +44,32 @@ class ContactoRepository(
         }
     }
 
+    suspend fun update(original: SolicitudContacto, asunto: String, mensaje: String): SolicitudContacto {
+        val editada = original.copy(asunto = asunto, mensaje = mensaje, estado = SolicitudContacto.ESTADO_PENDIENTE)
+        val resultado = try {
+            val response = contactoApi?.actualizar(
+                idRemoto(original.id),
+                ContactoRequest(title = asunto, body = mensaje, userId = original.userId)
+            )
+            if (response?.isSuccessful == true) editada.copy(estado = SolicitudContacto.ESTADO_ENVIADA) else editada
+        } catch (_: Exception) {
+            editada
+        }
+        solicitudDao?.update(resultado)
+        return resultado
+    }
+
     suspend fun delete(id: Long) {
+        try {
+            contactoApi?.eliminar(idRemoto(id))
+        } catch (_: Exception) {
+        }
         solicitudDao?.deleteById(id)
+    }
+
+    private fun idRemoto(id: Long): Long = (id - 1).mod(MAX_ID_REMOTO) + 1
+
+    companion object {
+        private const val MAX_ID_REMOTO = 100L
     }
 }

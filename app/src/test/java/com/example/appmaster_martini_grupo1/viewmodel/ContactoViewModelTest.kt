@@ -133,4 +133,23 @@ class ContactoViewModelTest {
         assertTrue(vm.uiState.value.history.isEmpty())
         coVerify { repository.delete(9L) }
     }
+
+    @Test
+    fun editar_una_solicitud_llama_a_update_y_no_crea_otra() = runTest {
+        UserSession.set(1L)
+        val original = SolicitudContacto(id = 7L, userId = 1L, asunto = "Consulta", mensaje = "Hola")
+        val repository = mockk<ContactoRepository>(relaxed = true)
+        every { repository.isPersistent } returns false
+        coEvery { repository.update(original, "Consulta corregida", "Hola") } returns
+            original.copy(asunto = "Consulta corregida", estado = SolicitudContacto.ESTADO_ENVIADA)
+        val vm = ContactoViewModel(repository)
+
+        vm.startEdit(original)
+        vm.onSubjectChange("Consulta corregida")
+        vm.send()
+
+        coVerify(exactly = 0) { repository.send(any(), any(), any()) }
+        assertTrue(vm.uiState.value.lastWasUpdate)
+        assertNull(vm.uiState.value.editing)
+    }
 }
