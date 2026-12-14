@@ -17,7 +17,7 @@ registrar perfil, intereses, favoritos y solicitudes de contacto con un asesor.
 En el historial de Git aparecen más de un alias por persona (máquinas distintas). El mapeo es:
 
 - `ZeusCG` = Zeus Chavez
-- `Harko` y `SebastianFernandez-dev` = Jhoan "Sebastian" Fernandez
+- `SebastianFernandez-dev` = Jhoan "Sebastian" Fernandez
 
 ## Funcionalidades
 
