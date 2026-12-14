@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -19,6 +20,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -58,7 +60,10 @@ fun ContactScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                Text("Escríbenos y te contactamos", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    if (state.editing != null) "Editando solicitud" else "Escríbenos y te contactamos",
+                    style = MaterialTheme.typography.titleMedium
+                )
             }
 
             if (userId == null) {
@@ -106,7 +111,15 @@ fun ContactScreen(
                             color = MaterialTheme.colorScheme.onPrimary
                         )
                     } else {
-                        Text("Enviar solicitud")
+                        Text(if (state.editing != null) "Guardar cambios" else "Enviar solicitud")
+                    }
+                }
+            }
+
+            if (state.editing != null) {
+                item {
+                    OutlinedButton(onClick = viewModel::cancelEdit, modifier = Modifier.fillMaxWidth()) {
+                        Text("Cancelar edición")
                     }
                 }
             }
@@ -114,7 +127,7 @@ fun ContactScreen(
             item {
                 when (val send = state.sendState) {
                     SendState.Sent -> Text(
-                        "Solicitud enviada. ¡Gracias por escribirnos!",
+                        if (state.lastWasUpdate) "Solicitud actualizada." else "Solicitud enviada. ¡Gracias por escribirnos!",
                         color = MaterialTheme.colorScheme.primary
                     )
                     is SendState.Error -> Text(send.mensaje, color = MaterialTheme.colorScheme.error)
@@ -134,6 +147,7 @@ fun ContactScreen(
                 items(state.history, key = { it.id }) { solicitud ->
                     ContactHistoryRow(
                         solicitud = solicitud,
+                        onEdit = { viewModel.startEdit(solicitud) },
                         onDelete = { viewModel.deleteRequest(solicitud.id) }
                     )
                 }
@@ -145,6 +159,7 @@ fun ContactScreen(
 @Composable
 private fun ContactHistoryRow(
     solicitud: SolicitudContacto,
+    onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
     Row(
@@ -160,6 +175,9 @@ private fun ContactHistoryRow(
                 style = MaterialTheme.typography.labelMedium,
                 color = if (enviada) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
             )
+        }
+        IconButton(onClick = onEdit) {
+            Icon(Icons.Filled.Edit, contentDescription = "Editar solicitud ${solicitud.asunto}")
         }
         IconButton(onClick = onDelete) {
             Icon(Icons.Filled.Delete, contentDescription = "Eliminar solicitud ${solicitud.asunto}")
