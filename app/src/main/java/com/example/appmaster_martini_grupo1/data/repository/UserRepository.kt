@@ -3,7 +3,6 @@ package com.example.appmaster_martini_grupo1.data.repository
 import com.example.appmaster_martini_grupo1.data.local.UserDao
 import com.example.appmaster_martini_grupo1.data.model.User
 import com.example.appmaster_martini_grupo1.domain.PasswordHasher
-import com.example.appmaster_martini_grupo1.domain.Validators
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -31,9 +30,8 @@ class UserRepository(
         return if (ok) user else null
     }
 
-    suspend fun resetPassword(email: String, rut: String, nuevaPassword: String): Boolean {
+    suspend fun resetPassword(email: String, nuevaPassword: String): Boolean {
         val user = userDao.findByEmail(normalize(email)) ?: return false
-        if (user.rut.isBlank() || Validators.normalizeRut(user.rut) != Validators.normalizeRut(rut)) return false
         userDao.updatePassword(user.id, hashPassword(nuevaPassword))
         return true
     }

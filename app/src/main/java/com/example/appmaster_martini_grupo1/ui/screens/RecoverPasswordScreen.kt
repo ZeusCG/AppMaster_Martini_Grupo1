@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -52,7 +51,7 @@ fun RecoverPasswordScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                "Ingresa el correo y el RUT con que te registraste y elige una contraseña nueva.",
+                "Ingresa el correo con que te registraste y elige una contraseña nueva.",
                 style = MaterialTheme.typography.bodyMedium
             )
 
@@ -63,13 +62,6 @@ fun RecoverPasswordScreen(
                 error = state.emailError,
                 icon = Icons.Filled.Email,
                 keyboardType = KeyboardType.Email
-            )
-            AuthTextField(
-                value = state.rut,
-                onValueChange = viewModel::onRutChange,
-                label = "RUT (ej: 12.345.678-5)",
-                error = state.rutError,
-                icon = Icons.Filled.Person
             )
             AuthTextField(
                 value = state.password,

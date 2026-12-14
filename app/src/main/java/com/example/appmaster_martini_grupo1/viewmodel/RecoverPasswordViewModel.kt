@@ -17,11 +17,9 @@ import kotlinx.coroutines.launch
 
 data class RecoverPasswordUiState(
     val email: String = "",
-    val rut: String = "",
     val password: String = "",
     val confirmPassword: String = "",
     val emailError: String? = null,
-    val rutError: String? = null,
     val passwordError: String? = null,
     val confirmPasswordError: String? = null,
     val isLoading: Boolean = false,
@@ -37,7 +35,6 @@ class RecoverPasswordViewModel(
     val uiState: StateFlow<RecoverPasswordUiState> = _uiState.asStateFlow()
 
     fun onEmailChange(value: String) = _uiState.update { it.copy(email = value, emailError = null, error = null) }
-    fun onRutChange(value: String) = _uiState.update { it.copy(rut = value, rutError = null, error = null) }
     fun onPasswordChange(value: String) = _uiState.update { it.copy(password = value, passwordError = null) }
     fun onConfirmPasswordChange(value: String) =
         _uiState.update { it.copy(confirmPassword = value, confirmPasswordError = null) }
@@ -45,18 +42,16 @@ class RecoverPasswordViewModel(
     private fun validate(): Boolean {
         val s = _uiState.value
         val emailError = if (!Validators.isValidEmail(s.email)) "Ingresa un correo válido" else null
-        val rutError = if (!Validators.isValidRut(s.rut)) "RUT inválido" else null
         val passwordError = if (!Validators.isValidPassword(s.password)) "Mínimo 8 caracteres, con letra y número" else null
         val confirmError = if (s.confirmPassword != s.password) "Las contraseñas no coinciden" else null
         _uiState.update {
             it.copy(
                 emailError = emailError,
-                rutError = rutError,
                 passwordError = passwordError,
                 confirmPasswordError = confirmError
             )
         }
-        return listOf(emailError, rutError, passwordError, confirmError).all { it == null }
+        return listOf(emailError, passwordError, confirmError).all { it == null }
     }
 
     fun onRecoverClick() {
@@ -70,10 +65,10 @@ class RecoverPasswordViewModel(
         viewModelScope.launch {
             try {
                 val s = _uiState.value
-                val ok = repo.resetPassword(s.email.trim(), s.rut, s.password)
+                val ok = repo.resetPassword(s.email.trim(), s.password)
                 _uiState.update {
                     if (ok) it.copy(isLoading = false, done = true)
-                    else it.copy(isLoading = false, error = "El correo y el RUT no coinciden con ninguna cuenta")
+                    else it.copy(isLoading = false, error = "No hay ninguna cuenta con ese correo")
                 }
             } catch (_: Exception) {
                 _uiState.update { it.copy(isLoading = false, error = "No se pudo cambiar la contraseña. Intenta nuevamente.") }
