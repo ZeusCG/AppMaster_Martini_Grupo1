@@ -11,7 +11,7 @@ import com.example.appmaster_martini_grupo1.data.model.Content
 import com.example.appmaster_martini_grupo1.data.model.Course
 import com.example.appmaster_martini_grupo1.data.model.Recipe
 import com.example.appmaster_martini_grupo1.data.model.Video
-import com.example.appmaster_martini_grupo1.data.remote.RetrofitClient
+import com.example.appmaster_martini_grupo1.data.remote.BackendClient
 import com.example.appmaster_martini_grupo1.data.repository.ContentRepository
 import com.example.appmaster_martini_grupo1.data.repository.FavoriteRepository
 import com.example.appmaster_martini_grupo1.data.session.UserSession
@@ -187,7 +187,7 @@ class ContentViewModel(
                 val db = AppDatabase.getInstance(context.applicationContext)
                 val favoriteRepository = FavoriteRepository(db.favoriteDao())
                 ContentViewModel(
-                    repository = ContentRepository(db.contentDao(), favoriteRepository, db, RetrofitClient.contentApi),
+                    repository = ContentRepository(db.contentDao(), favoriteRepository, db, BackendClient.contentApi),
                     favoriteRepository = favoriteRepository
                 )
             }

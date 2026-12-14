@@ -11,7 +11,7 @@ import com.example.appmaster_martini_grupo1.data.model.Content
 import com.example.appmaster_martini_grupo1.data.model.Course
 import com.example.appmaster_martini_grupo1.data.model.Recipe
 import com.example.appmaster_martini_grupo1.data.model.Video
-import com.example.appmaster_martini_grupo1.data.remote.RetrofitClient
+import com.example.appmaster_martini_grupo1.data.remote.BackendClient
 import com.example.appmaster_martini_grupo1.data.repository.ContentRepository
 import com.example.appmaster_martini_grupo1.data.repository.FavoriteRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -197,7 +197,7 @@ class ManageContentViewModel(
                         contentDao = db.contentDao(),
                         favoriteRepository = FavoriteRepository(db.favoriteDao()),
                         database = db,
-                        contentApi = RetrofitClient.contentApi
+                        contentApi = BackendClient.contentApi
                     )
                 )
             }
