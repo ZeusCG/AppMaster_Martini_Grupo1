@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -29,6 +30,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.appmaster_martini_grupo1.ui.components.AppTopBar
 import com.example.appmaster_martini_grupo1.ui.components.AuthTextField
 import com.example.appmaster_martini_grupo1.viewmodel.RecoverPasswordViewModel
+import kotlinx.coroutines.delay
 
 @Composable
 fun RecoverPasswordScreen(
@@ -37,6 +39,13 @@ fun RecoverPasswordScreen(
     viewModel: RecoverPasswordViewModel = viewModel(factory = RecoverPasswordViewModel.factory(LocalContext.current))
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(state.done) {
+        if (state.done) {
+            delay(1000)
+            onDone()
+        }
+    }
 
     Scaffold(
         topBar = { AppTopBar(title = "Recuperar contraseña", onBack = onBack) }
@@ -92,14 +101,14 @@ fun RecoverPasswordScreen(
             }
 
             Button(
-                onClick = if (state.done) onDone else viewModel::onRecoverClick,
-                enabled = !state.isLoading,
+                onClick = viewModel::onRecoverClick,
+                enabled = !state.isLoading && !state.done,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                when {
-                    state.isLoading -> CircularProgressIndicator(modifier = Modifier.size(20.dp))
-                    state.done -> Text("Volver a iniciar sesión")
-                    else -> Text("Cambiar contraseña")
+                if (state.isLoading) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                } else {
+                    Text("Cambiar contraseña")
                 }
             }
         }
