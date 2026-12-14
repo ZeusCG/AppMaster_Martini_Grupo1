@@ -7,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.appmaster_martini_grupo1.data.local.AppDatabase
-import com.example.appmaster_martini_grupo1.data.remote.RetrofitClient
+import com.example.appmaster_martini_grupo1.data.remote.ApisExternas
 import com.example.appmaster_martini_grupo1.data.repository.ClimaRepository
 import com.example.appmaster_martini_grupo1.domain.ConsejoChocolate
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -58,7 +58,7 @@ class ClimaViewModel(
         fun factory(context: Context): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val db = AppDatabase.getInstance(context.applicationContext)
-                ClimaViewModel(ClimaRepository(RetrofitClient.climaApi, db.climaDao()))
+                ClimaViewModel(ClimaRepository(ApisExternas.climaApi, db.climaDao()))
             }
         }
     }

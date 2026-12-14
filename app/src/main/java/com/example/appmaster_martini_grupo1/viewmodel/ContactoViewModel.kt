@@ -8,7 +8,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.appmaster_martini_grupo1.data.local.AppDatabase
 import com.example.appmaster_martini_grupo1.data.model.SolicitudContacto
-import com.example.appmaster_martini_grupo1.data.remote.RetrofitClient
+import com.example.appmaster_martini_grupo1.data.remote.ApisExternas
 import com.example.appmaster_martini_grupo1.data.repository.ContactoRepository
 import com.example.appmaster_martini_grupo1.data.session.UserSession
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -139,7 +139,7 @@ class ContactoViewModel(
                 val db = AppDatabase.getInstance(context.applicationContext)
                 ContactoViewModel(
                     ContactoRepository(
-                        contactoApi = RetrofitClient.contactoApi,
+                        contactoApi = ApisExternas.contactoApi,
                         solicitudDao = db.solicitudContactoDao()
                     )
                 )
