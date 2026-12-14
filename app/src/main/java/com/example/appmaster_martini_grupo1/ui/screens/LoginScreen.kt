@@ -45,6 +45,7 @@ import com.example.appmaster_martini_grupo1.viewmodel.AuthViewModel
 fun LoginScreen(
     viewModel: AuthViewModel = viewModel(factory = AuthViewModel.factory(LocalContext.current)),
     onNavigateToRegister: () -> Unit = {},
+    onNavigateToRecover: () -> Unit = {},
     onLoginSuccess: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -58,7 +59,8 @@ fun LoginScreen(
         onEmailChange = viewModel::onEmailChange,
         onPasswordChange = viewModel::onPasswordChange,
         onLoginClick = viewModel::onLoginClick,
-        onNavigateToRegister = onNavigateToRegister
+        onNavigateToRegister = onNavigateToRegister,
+        onNavigateToRecover = onNavigateToRecover
     )
 }
 
@@ -69,7 +71,8 @@ fun LoginContent(
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onLoginClick: () -> Unit,
-    onNavigateToRegister: () -> Unit
+    onNavigateToRegister: () -> Unit,
+    onNavigateToRecover: () -> Unit
 ) {
     Scaffold(
         topBar = { TopAppBar(title = { Text("") }) }
@@ -131,6 +134,10 @@ fun LoginContent(
             TextButton(onClick = onNavigateToRegister, modifier = Modifier.fillMaxWidth()) {
                 Text("¿No tienes cuenta? Regístrate")
             }
+
+            TextButton(onClick = onNavigateToRecover, modifier = Modifier.fillMaxWidth()) {
+                Text("¿Olvidaste tu contraseña?")
+            }
         }
     }
 }
@@ -149,7 +156,8 @@ private fun LoginContentPreview() {
             onEmailChange = {},
             onPasswordChange = {},
             onLoginClick = {},
-            onNavigateToRegister = {}
+            onNavigateToRegister = {},
+            onNavigateToRecover = {}
         )
     }
 }
